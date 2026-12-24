@@ -33,3 +33,55 @@ Watch the full demo on YouTube: [https://youtu.be/FKCOdDGXvDI](https://youtu.be/
    ```bash
    sudo apt-get update && sudo apt-get install -y libportaudio2 mpg123
    pip install --break-system-packages -r requirements.txt
+   ```
+3. **Build the ROS 2 workspace:**
+   ```bash
+   cd ~/rover_ws
+   source /opt/ros/jazzy/setup.bash
+   colcon build --symlink-install
+   ```
+4. **Set your Gemini API key:**
+   ```bash
+   export GEMINI_API_KEY="your_api_key_here"
+   ```
+
+---
+
+## Running the Simulation (4 Terminals)
+
+### Terminal 1 — Gazebo Simulation
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/rover_ws/install/setup.bash
+ros2 launch rover_sim sim.launch.py
+```
+
+### Terminal 2 — Nav2 Navigation Stack
+*(Wait 5–10 seconds for Gazebo to finish spawning before launching.)*
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/rover_ws/install/setup.bash
+ros2 launch nav2_bringup bringup_launch.py \
+  use_sim_time:=True \
+  use_composition:=False \
+  map:=$HOME/rover_ws/src/rover_sim/maps/warehouse_map.yaml \
+  params_file:=$HOME/rover_ws/src/rover_sim/config/nav2_params.yaml
+```
+
+### Terminal 3 — RViz2 Visualizer
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 launch nav2_bringup rviz_launch.py use_sim_time:=True
+```
+
+### Terminal 4 — Hybrid VLM + Voice Controller
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/rover_ws/install/setup.bash
+python3 ~/rover_ws/hybrid_inspector.py
+```
+
+### Example Commands
+* Type `v` + **Enter** and say: *"Go to storage B and check if there are any crates on the floor."*
+* Type: `Patrol all rooms and verify the fire exit is clear.`
+* Click **Publish Point** in RViz2 for an instant 360° inspection at any coordinate, then type `save <zone_name>` to store it.
